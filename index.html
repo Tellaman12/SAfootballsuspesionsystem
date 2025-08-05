@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSL Suspension Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="football.png">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <img src="football.png" alt="PSL Logo" class="logo">
+                <h1><span>Diski</span> Suspension Tracker</h1>
+                <div class="header-actions">
+                    <button class="help-btn" title="Help"><i class="fas fa-question-circle"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="app-nav">
+            <ul>
+                <li class="active" data-tab="teamsheet">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Team Sheet</span>
+                </li>
+                <li data-tab="players">
+                    <i class="fas fa-users"></i>
+                    <span>Players</span>
+                </li>
+                <li data-tab="suspensions">
+                    <i class="fas fa-ban"></i>
+                    <span>Suspensions</span>
+                </li>
+            </ul>
+        </nav>
+
+        <main class="app-main">
+            <!-- Team Sheet Tab -->
+            <section id="teamsheet" class="tab-content active">
+                <div class="section-header">
+                    <h2><i class="fas fa-clipboard-check"></i> Match Team Sheet</h2>
+                    <div class="section-actions">
+                        <button id="undoBtn" class="btn-undo" style="display: none;">
+                            <i class="fas fa-undo"></i> Undo Last Action
+                        </button>
+                    </div>
+                </div>
+
+                <form id="matchForm" class="match-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="matchDate"><i class="far fa-calendar-alt"></i> Match Date:</label>
+                            <input type="date" id="matchDate" required>
+                        </div>
+                    </div>
+
+                    <div class="teams-container">
+                        <div class="team-box">
+                            <div class="team-header">
+                                <h3><i class="fas fa-home"></i> Home Team</h3>
+                                <select id="homeTeam" class="team-select" required>
+                                    <option value="">Select Team</option>
+                                </select>
+                            </div>
+                            <div class="player-list" id="homePlayers"></div>
+                        </div>
+
+                        <div class="vs-circle">VS</div>
+
+                        <div class="team-box">
+                            <div class="team-header">
+                                <h3><i class="fas fa-plane"></i> Away Team</h3>
+                                <select id="awayTeam" class="team-select" required>
+                                    <option value="">Select Team</option>
+                                </select>
+                            </div>
+                            <div class="player-list" id="awayPlayers"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-search"></i> Check Eligibility
+                    </button>
+                </form>
+
+                <div id="eligibilityResults" class="results-container"></div>
+            </section>
+
+            <!-- Players Tab -->
+            <section id="players" class="tab-content">
+                <div class="section-header">
+                    <h2><i class="fas fa-user-edit"></i> Player Management</h2>
+                    <div class="section-actions">
+                        <button id="addPlayerBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Add Player
+                        </button>
+                        <div class="search-filter">
+                            <input type="text" id="playerSearch" placeholder="Search players...">
+                            <select id="teamFilter">
+                                <option value="">All Teams</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="playersTable">
+                        <thead>
+                            <tr>
+                                <th>Player <i class="fas fa-sort"></i></th>
+                                <th>Team <i class="fas fa-sort"></i></th>
+                                <th><i class="fas fa-square" style="color: #ffc107;"></i></th>
+                                <th><i class="fas fa-square" style="color: #dc3545;"></i></th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Suspensions Tab -->
+            <section id="suspensions" class="tab-content">
+                <div class="section-header">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Suspension List</h2>
+                    <div class="section-actions">
+                        <button id="exportExcel" class="btn-export">
+                            <i class="fas fa-file-excel"></i> Export
+                        </button>
+                        <select id="exportTeamFilter">
+                            <option value="">All Teams</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="suspensionsTable">
+                        <thead>
+                            <tr>
+                                <th>Player</th>
+                                <th>Team</th>
+                                <th><i class="fas fa-square" style="color: #ffc107;"></i></th>
+                                <th><i class="fas fa-square" style="color: #dc3545;"></i></th>
+                                <th>Suspended Until</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Player Form Modal -->
+        <div id="playerFormContainer" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3><i class="fas fa-user-plus"></i> Player Details</h3>
+                <form id="playerForm">
+                    <input type="hidden" id="playerId">
+                    <div class="form-group">
+                        <label for="playerName"><i class="fas fa-user"></i> Full Name:</label>
+                        <input type="text" id="playerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="playerTeam"><i class="fas fa-users"></i> Team:</label>
+                        <select id="playerTeam" required></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="yellowCards"><i class="fas fa-square" style="color: #ffc107;"></i> Yellow Cards:</label>
+                            <input type="number" id="yellowCards" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="redCards"><i class="fas fa-square" style="color: #dc3545;"></i> Red Cards:</label>
+                            <input type="number" id="redCards" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="suspendedUntil"><i class="fas fa-calendar-times"></i> Suspended Until:</label>
+                        <input type="date" id="suspendedUntil">
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Save Player
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
